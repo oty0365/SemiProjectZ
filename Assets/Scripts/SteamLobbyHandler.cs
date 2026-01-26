@@ -1,0 +1,84 @@
+using Netcode.Transports;
+using UnityEngine;
+using Steamworks;
+using Unity.Netcode;
+using UnityEngine.SceneManagement;
+
+public class SteamLobbyManager : MonoBehaviour
+{
+    protected Callback<LobbyCreated_t> LobbyCreated;
+    protected Callback<LobbyEnter_t> LobbyEntered;
+    
+    public static CSteamID CurrentLobbyID;
+
+    private void Start()
+    {
+        LobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
+        LobbyEntered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
+    }
+    
+    public void CreateLobby()
+    {
+        SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, 4);
+        Debug.Log("로비 생성 요청 중...");
+    }
+    
+    public void OpenInviteOverlay()
+    {
+        if (CurrentLobbyID != CSteamID.Nil)
+        {
+            SteamFriends.ActivateGameOverlayInviteDialog(CurrentLobbyID);
+        }
+        else
+        {
+            Debug.LogWarning("로비가 생성되지 않았습니다.");
+        }
+    }
+    private void OnLobbyCreated(LobbyCreated_t callback)
+    {
+        if (callback.m_eResult != EResult.k_EResultOK) return;
+
+        CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
+        
+        NetworkManager.Singleton.StartHost();
+        
+        NetworkManager.Singleton.SceneManager.LoadScene("Lobby", LoadSceneMode.Single);
+        
+        Debug.Log("호스트 시작 및 로비 씬으로 이동");
+    }
+    private void OnLobbyEntered(LobbyEnter_t callback)
+    {
+        CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
+        
+        if (NetworkManager.Singleton.IsServer) return;
+        
+        StartCoroutine(SetupClientConnection());
+    }
+
+    private System.Collections.IEnumerator SetupClientConnection()
+    {
+        CSteamID hostID = CSteamID.Nil;
+        
+        for (int i = 0; i < 10; i++)
+        {
+            hostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
+            if (hostID.m_SteamID != 0) break;
+            yield return new WaitForSeconds(0.1f);
+        }
+
+        if (hostID.m_SteamID == 0)
+        {
+            Debug.LogError("호스트 ID를 찾을 수 없습니다.");
+            yield break;
+        }
+        
+        var transport = NetworkManager.Singleton.GetComponent<SteamNetworkingSocketsTransport>();
+        if (transport != null)
+        {
+            transport.ConnectToSteamID = hostID.m_SteamID;
+        }
+        
+        NetworkManager.Singleton.StartClient();
+        Debug.Log($"클라이언트 접속 시도: 호스트 {hostID.m_SteamID}");
+    }
+}

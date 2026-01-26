@@ -31,12 +31,11 @@ public class ButtonUI : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,I
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        OnClick?.Invoke();
         _scalingTween?.Kill();
-        _scalingTween = transform.DOScale(0f, 0.05f).OnComplete(() =>
+        _scalingTween = transform.DOScale(0f, 0.025f).OnComplete(() =>
         {
-            _scalingTween?.Kill();
-            OnClick?.Invoke();
-            _scalingTween = transform.DOScale(hoverSize, 0.05f);
+            _scalingTween = transform.DOScale(hoverSize, 0.025f);
         });
     }
     
