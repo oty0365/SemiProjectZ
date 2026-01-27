@@ -4,13 +4,11 @@ using UnityEngine.UI;
 
 public class InviteUIConnector : MonoBehaviour
 {
-    [SerializeField] private Button inviteButton;
+    [SerializeField] private ButtonUI inviteButton;
     void Start()
     {
-        inviteButton.onClick.AddListener(() =>
-        {
-            NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>().OpenInviteOverlay();
-        });
+        inviteButton.OnClick += NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>().OpenInviteOverlay;
+        
     }
     
 }

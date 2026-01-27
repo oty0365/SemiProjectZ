@@ -11,10 +11,5 @@ public class SteamPlayerInfoUI : MonoBehaviour
         playerName.text = SteamUserInfo.GetUserName();
         portrait.sprite = SteamUserInfo.GetPlayerAvatar();
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    
 }

@@ -8,6 +8,7 @@ public class SteamLobbyManager : MonoBehaviour
 {
     protected Callback<LobbyCreated_t> LobbyCreated;
     protected Callback<LobbyEnter_t> LobbyEntered;
+    protected Callback<GameLobbyJoinRequested_t> LobbyJoinRequested;
     
     public static CSteamID CurrentLobbyID;
 
@@ -15,12 +16,19 @@ public class SteamLobbyManager : MonoBehaviour
     {
         LobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
         LobbyEntered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
+        LobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnLobbyJoinRequested);
     }
+    
     
     public void CreateLobby()
     {
         SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, 4);
         Debug.Log("로비 생성 요청 중...");
+    }
+
+    public void LeaveLobby()
+    {
+        SteamMatchmaking.LeaveLobby(CurrentLobbyID);
     }
     
     public void OpenInviteOverlay()
@@ -34,6 +42,13 @@ public class SteamLobbyManager : MonoBehaviour
             Debug.LogWarning("로비가 생성되지 않았습니다.");
         }
     }
+    
+    private void OnLobbyJoinRequested(GameLobbyJoinRequested_t callback)
+    {
+        Debug.Log("로비 초대 수락됨");
+        SteamMatchmaking.JoinLobby(callback.m_steamIDLobby);
+    }
+    
     private void OnLobbyCreated(LobbyCreated_t callback)
     {
         if (callback.m_eResult != EResult.k_EResultOK) return;
@@ -49,9 +64,8 @@ public class SteamLobbyManager : MonoBehaviour
     private void OnLobbyEntered(LobbyEnter_t callback)
     {
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
-        
+        Debug.Log("사람이 들어왔다");
         if (NetworkManager.Singleton.IsServer) return;
-        
         StartCoroutine(SetupClientConnection());
     }
 
