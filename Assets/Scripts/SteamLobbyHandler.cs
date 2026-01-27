@@ -9,6 +9,7 @@ public class SteamLobbyManager : MonoBehaviour
     protected Callback<LobbyCreated_t> LobbyCreated;
     protected Callback<LobbyEnter_t> LobbyEntered;
     protected Callback<GameLobbyJoinRequested_t> LobbyJoinRequested;
+    protected Callback<LobbyChatUpdate_t> LobbyChatUpdate;
     
     public static CSteamID CurrentLobbyID;
 
@@ -17,6 +18,7 @@ public class SteamLobbyManager : MonoBehaviour
         LobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
         LobbyEntered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
         LobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnLobbyJoinRequested);
+        LobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
     }
     
     
@@ -69,6 +71,22 @@ public class SteamLobbyManager : MonoBehaviour
         StartCoroutine(SetupClientConnection());
     }
 
+    private void OnLobbyChatUpdate(LobbyChatUpdate_t callback)
+    {
+        // 들어온 사람 SteamID
+        CSteamID userId = new CSteamID(callback.m_ulSteamIDUserChanged);
+
+        // 이름 가져오기
+        string name = SteamFriends.GetFriendPersonaName(userId);
+
+        Debug.Log("로비에 들어온 사람: " + name);
+        
+        int maxMembers = SteamMatchmaking.GetLobbyMemberLimit(CurrentLobbyID);
+        Debug.Log("로비 최대 인원: " + maxMembers);
+        int currentMembers = SteamMatchmaking.GetNumLobbyMembers(CurrentLobbyID);
+        Debug.Log("현재 로비 인원: " + currentMembers);
+    }
+
     private System.Collections.IEnumerator SetupClientConnection()
     {
         CSteamID hostID = CSteamID.Nil;
@@ -94,5 +112,9 @@ public class SteamLobbyManager : MonoBehaviour
         
         NetworkManager.Singleton.StartClient();
         Debug.Log($"클라이언트 접속 시도: 호스트 {hostID.m_SteamID}");
+        if (NetworkManager.Singleton.IsClient)
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
     }
 }
