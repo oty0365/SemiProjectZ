@@ -1371,6 +1371,7 @@ GameObject:
   - component: {fileID: 1798946877}
   - component: {fileID: 1798946876}
   - component: {fileID: 1798946875}
+  - component: {fileID: 1798946878}
   m_Layer: 5
   m_Name: StartBtn
   m_TagString: Untagged
@@ -1450,6 +1451,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1798946873}
   m_CullTransparentMesh: 1
+--- !u!114 &1798946878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798946873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e571045b2df3c454aa05d8c8274f2eeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StartButton
 --- !u!1 &1844362300
 GameObject:
   m_ObjectHideFlags: 0
@@ -1479,10 +1492,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 817c5224bbaf44744a07e208afcb081a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InviteUIConnector
-  startButton: {fileID: 1798946875}
-  inviteButton: {fileID: 106427604}
-  leaveButton: {fileID: 922813977}
+  startButtonUI: {fileID: 1798946875}
+  inviteButtonUI: {fileID: 106427604}
+  leaveButtonUI: {fileID: 922813977}
   maxPlayerCountUI: {fileID: 249051490}
+  startButton: {fileID: 1798946878}
 --- !u!4 &1844362302
 Transform:
   m_ObjectHideFlags: 0

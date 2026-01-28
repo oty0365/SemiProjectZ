@@ -4,19 +4,22 @@ using UnityEngine.UI;
 
 public class LobbyUIConnector : MonoBehaviour
 {
-    [SerializeField] private ButtonUI startButton;
-    [SerializeField] private ButtonUI inviteButton;
-    [SerializeField] private ButtonUI leaveButton;
+    
+    [SerializeField] private ButtonUI startButtonUI;
+    [SerializeField] private ButtonUI inviteButtonUI;
+    [SerializeField] private ButtonUI leaveButtonUI;
     [SerializeField] private MaxPlayerCountUI maxPlayerCountUI;
 
+    [SerializeField] private StartButton startButton;
     private SteamLobbyManager _lobbyManager;
 
     private void Start()
     {
         _lobbyManager = NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>();
-        inviteButton.OnClick += _lobbyManager.OpenInviteOverlay;
-        leaveButton.OnClick += _lobbyManager.LeaveLobby;
+        inviteButtonUI.OnClick += _lobbyManager.OpenInviteOverlay;
+        leaveButtonUI.OnClick += _lobbyManager.LeaveLobby;
         _lobbyManager.OnPlayerCountChange += maxPlayerCountUI.SetPlayerCount;
+        _lobbyManager.OnHostChange += startButton.SetActive;
     }
     
 }

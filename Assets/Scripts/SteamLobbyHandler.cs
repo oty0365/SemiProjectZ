@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Netcode.Transports;
 using UnityEngine;
 using Steamworks;
@@ -8,6 +9,7 @@ using UnityEngine.SceneManagement;
 public class SteamLobbyManager : MonoBehaviour
 {
     public event Action<int, int> OnPlayerCountChange;
+    public event Action<CSteamID> OnHostChange;
     
     protected Callback<LobbyCreated_t> LobbyCreated;
     protected Callback<LobbyEnter_t> LobbyEntered;
@@ -15,6 +17,7 @@ public class SteamLobbyManager : MonoBehaviour
     protected Callback<LobbyChatUpdate_t> LobbyChatUpdate;
     
     public static CSteamID CurrentLobbyID;
+    public static CSteamID CurrentHostID { get; private set; }
 
     private void Awake()
     {
@@ -60,9 +63,8 @@ public class SteamLobbyManager : MonoBehaviour
         if (callback.m_eResult != EResult.k_EResultOK) return;
 
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
-        
         NetworkManager.Singleton.StartHost();
-        
+        CurrentHostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
         UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
         
         Debug.Log("호스트 시작 및 로비 씬으로 이동");
@@ -70,6 +72,7 @@ public class SteamLobbyManager : MonoBehaviour
     private void OnLobbyEntered(LobbyEnter_t callback)
     {
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
+        CurrentHostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
         MaxPlayersCountUpdate();
         if (NetworkManager.Singleton.IsServer) return;
         StartCoroutine(SetupClientConnection());
@@ -78,10 +81,16 @@ public class SteamLobbyManager : MonoBehaviour
     private void OnLobbyChatUpdate(LobbyChatUpdate_t callback)
     {
         var userId = new CSteamID(callback.m_ulSteamIDUserChanged);
-        
         var name = SteamFriends.GetFriendPersonaName(userId);
+        var owner = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
+        Debug.Log(owner.m_SteamID);
+        Debug.Log(CurrentHostID.m_SteamID);
+        if (owner != CurrentHostID)
+        {
 
-        Debug.Log("로비에 들어온 사람: " + name);
+            CurrentHostID = owner;
+            OnHostChange?.Invoke(owner);
+        }
         MaxPlayersCountUpdate();
     }
 
