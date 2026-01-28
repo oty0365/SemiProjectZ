@@ -370,7 +370,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 0/4
+  m_text: 1/4
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8d358d73e7a580d429242d35a9fa6529, type: 2}
   m_sharedMaterial: {fileID: 1672800953506446117, guid: 8d358d73e7a580d429242d35a9fa6529, type: 2}
@@ -1328,7 +1328,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1630614949}
-  - component: {fileID: 1630614950}
   m_Layer: 5
   m_Name: MainUIObj
   m_TagString: Untagged
@@ -1360,18 +1359,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1630614950
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1630614948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ec0ed698bdac8dc4ea5fbb781a221b72, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainUI
 --- !u!1 &1798946873
 GameObject:
   m_ObjectHideFlags: 0
@@ -1492,7 +1479,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 817c5224bbaf44744a07e208afcb081a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InviteUIConnector
+  startButton: {fileID: 1798946875}
   inviteButton: {fileID: 106427604}
+  leaveButton: {fileID: 922813977}
 --- !u!4 &1844362302
 Transform:
   m_ObjectHideFlags: 0

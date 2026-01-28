@@ -38,5 +38,9 @@ public class ButtonUI : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,I
             _scalingTween = transform.DOScale(hoverSize, 0.025f);
         });
     }
-    
+
+    private void OnDestroy()
+    {
+        _scalingTween?.Kill();
+    }
 }

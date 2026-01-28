@@ -11,8 +11,8 @@ public class MaxPlayerCountUI : MonoBehaviour
         _playerCountTmp = GetComponent<TextMeshProUGUI>();
     }
 
-    public void SetPlayerCount(string format)
+    public void SetPlayerCount(int current,int max)
     {
-        _playerCountTmp.text = format;
+        _playerCountTmp.text = current+"/"+max;
     }
 }

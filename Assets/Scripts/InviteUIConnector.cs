@@ -2,12 +2,21 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class InviteUIConnector : MonoBehaviour
+public class LobbyUIConnector : MonoBehaviour
 {
+    [SerializeField] private ButtonUI startButton;
     [SerializeField] private ButtonUI inviteButton;
-    void Start()
+    [SerializeField] private ButtonUI leaveButton;
+    [SerializeField] private MaxPlayerCountUI maxPlayerCountUI;
+
+    private SteamLobbyManager _lobbyManager;
+
+    private void Start()
     {
-        inviteButton.OnClick += NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>().OpenInviteOverlay;
+        _lobbyManager = NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>();
+        inviteButton.OnClick += _lobbyManager.OpenInviteOverlay;
+        leaveButton.OnClick += _lobbyManager.LeaveLobby;
+        _lobbyManager.OnPlayerCountChange+=maxPlayerCountUI.SetPlayerCount;
         
     }
     

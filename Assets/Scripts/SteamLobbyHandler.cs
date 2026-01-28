@@ -1,3 +1,4 @@
+using System;
 using Netcode.Transports;
 using UnityEngine;
 using Steamworks;
@@ -6,6 +7,8 @@ using UnityEngine.SceneManagement;
 
 public class SteamLobbyManager : MonoBehaviour
 {
+    public event Action<int, int> OnPlayerCountChange;
+    
     protected Callback<LobbyCreated_t> LobbyCreated;
     protected Callback<LobbyEnter_t> LobbyEntered;
     protected Callback<GameLobbyJoinRequested_t> LobbyJoinRequested;
@@ -31,6 +34,8 @@ public class SteamLobbyManager : MonoBehaviour
     public void LeaveLobby()
     {
         SteamMatchmaking.LeaveLobby(CurrentLobbyID);
+        CleanupNetwork();
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Title", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
     
     public void OpenInviteOverlay()
@@ -59,32 +64,28 @@ public class SteamLobbyManager : MonoBehaviour
         
         NetworkManager.Singleton.StartHost();
         
-        NetworkManager.Singleton.SceneManager.LoadScene("Lobby", LoadSceneMode.Single);
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
         
         Debug.Log("호스트 시작 및 로비 씬으로 이동");
     }
     private void OnLobbyEntered(LobbyEnter_t callback)
     {
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
-        Debug.Log("사람이 들어왔다");
         if (NetworkManager.Singleton.IsServer) return;
         StartCoroutine(SetupClientConnection());
     }
 
     private void OnLobbyChatUpdate(LobbyChatUpdate_t callback)
     {
-        // 들어온 사람 SteamID
-        CSteamID userId = new CSteamID(callback.m_ulSteamIDUserChanged);
-
-        // 이름 가져오기
-        string name = SteamFriends.GetFriendPersonaName(userId);
+        var userId = new CSteamID(callback.m_ulSteamIDUserChanged);
+        
+        var name = SteamFriends.GetFriendPersonaName(userId);
 
         Debug.Log("로비에 들어온 사람: " + name);
         
-        int maxMembers = SteamMatchmaking.GetLobbyMemberLimit(CurrentLobbyID);
-        Debug.Log("로비 최대 인원: " + maxMembers);
-        int currentMembers = SteamMatchmaking.GetNumLobbyMembers(CurrentLobbyID);
-        Debug.Log("현재 로비 인원: " + currentMembers);
+        var maxMembers = SteamMatchmaking.GetLobbyMemberLimit(CurrentLobbyID);
+        var currentMembers = SteamMatchmaking.GetNumLobbyMembers(CurrentLobbyID);
+        OnPlayerCountChange?.Invoke(maxMembers, currentMembers);
     }
 
     private System.Collections.IEnumerator SetupClientConnection()
@@ -116,5 +117,12 @@ public class SteamLobbyManager : MonoBehaviour
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
         }
+    }
+    private void CleanupNetwork()
+    {
+        if (NetworkManager.Singleton == null ||
+            !NetworkManager.Singleton.IsListening) return;
+        Debug.Log("네트워크 종료");
+        NetworkManager.Singleton.Shutdown();
     }
 }
