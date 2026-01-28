@@ -16,8 +16,7 @@ public class LobbyUIConnector : MonoBehaviour
         _lobbyManager = NetworkManager.Singleton.gameObject.GetComponent<SteamLobbyManager>();
         inviteButton.OnClick += _lobbyManager.OpenInviteOverlay;
         leaveButton.OnClick += _lobbyManager.LeaveLobby;
-        _lobbyManager.OnPlayerCountChange+=maxPlayerCountUI.SetPlayerCount;
-        
+        _lobbyManager.OnPlayerCountChange += maxPlayerCountUI.SetPlayerCount;
     }
     
 }

@@ -1482,6 +1482,7 @@ MonoBehaviour:
   startButton: {fileID: 1798946875}
   inviteButton: {fileID: 106427604}
   leaveButton: {fileID: 922813977}
+  maxPlayerCountUI: {fileID: 249051490}
 --- !u!4 &1844362302
 Transform:
   m_ObjectHideFlags: 0
