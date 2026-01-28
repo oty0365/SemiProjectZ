@@ -24,11 +24,6 @@ public class SteamLobbyManager : MonoBehaviour
         LobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
     }
 
-    private void Start()
-    {
-        Debug.Log(CurrentLobbyID.m_SteamID);
-    }
-
     public void CreateLobby()
     {
         SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, 4);
@@ -87,6 +82,7 @@ public class SteamLobbyManager : MonoBehaviour
         var name = SteamFriends.GetFriendPersonaName(userId);
 
         Debug.Log("로비에 들어온 사람: " + name);
+        MaxPlayersCountUpdate();
     }
 
     private void MaxPlayersCountUpdate()
