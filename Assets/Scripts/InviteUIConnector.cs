@@ -21,5 +21,13 @@ public class LobbyUIConnector : MonoBehaviour
         _lobbyManager.OnPlayerCountChange += maxPlayerCountUI.SetPlayerCount;
         _lobbyManager.OnHostChange += startButton.SetActive;
     }
+
+    private void OnDestroy()
+    {
+        inviteButtonUI.OnClick -= _lobbyManager.OpenInviteOverlay;
+        leaveButtonUI.OnClick -= _lobbyManager.LeaveLobby;
+        _lobbyManager.OnPlayerCountChange -= maxPlayerCountUI.SetPlayerCount;
+        _lobbyManager.OnHostChange -= startButton.SetActive;
+    }
     
 }

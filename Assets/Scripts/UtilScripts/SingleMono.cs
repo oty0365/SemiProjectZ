@@ -3,7 +3,7 @@ using UnityEngine;
 public class SingleMono<T>:MonoBehaviour where T:class
 {
     public static T Instance;
-    protected virtual void Awake()
+    private void Awake()
     {
         if (Instance == null)
         {
@@ -13,6 +13,12 @@ public class SingleMono<T>:MonoBehaviour where T:class
         else
         {
             Destroy(gameObject);
+            return;
         }
+        Initialize();
+    }
+
+    protected virtual void Initialize()
+    {
     }
 }

@@ -6,7 +6,7 @@ using Steamworks;
 using Unity.Netcode;
 using UnityEngine.SceneManagement;
 
-public class SteamLobbyManager : MonoBehaviour
+public class SteamLobbyManager : SingleMono<SteamLobbyManager>
 {
     public event Action<int, int> OnPlayerCountChange;
     public event Action<CSteamID> OnHostChange;
@@ -19,7 +19,7 @@ public class SteamLobbyManager : MonoBehaviour
     public static CSteamID CurrentLobbyID;
     public static CSteamID CurrentHostID { get; private set; }
 
-    private void Awake()
+    protected override void Initialize()
     {
         LobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
         LobbyEntered = Callback<LobbyEnter_t>.Create(OnLobbyEntered);
@@ -36,6 +36,7 @@ public class SteamLobbyManager : MonoBehaviour
     public void LeaveLobby()
     {
         SteamMatchmaking.LeaveLobby(CurrentLobbyID);
+        SteamFriends.ClearRichPresence();
         CleanupNetwork();
         UnityEngine.SceneManagement.SceneManager.LoadScene("Title", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
@@ -63,6 +64,7 @@ public class SteamLobbyManager : MonoBehaviour
         if (callback.m_eResult != EResult.k_EResultOK) return;
 
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
+        SetLobbyRichPresence(isHost:true);
         NetworkManager.Singleton.StartHost();
         CurrentHostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
         UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
@@ -73,8 +75,10 @@ public class SteamLobbyManager : MonoBehaviour
     {
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
         CurrentHostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
+        var isHost = NetworkManager.Singleton.IsServer;
         MaxPlayersCountUpdate();
-        if (NetworkManager.Singleton.IsServer) return;
+        SetLobbyRichPresence(isHost);
+        if (isHost) return;
         StartCoroutine(SetupClientConnection());
     }
 
@@ -82,15 +86,23 @@ public class SteamLobbyManager : MonoBehaviour
     {
         var userId = new CSteamID(callback.m_ulSteamIDUserChanged);
         var name = SteamFriends.GetFriendPersonaName(userId);
+        var stateChange = (EChatMemberStateChange)callback.m_rgfChatMemberStateChange;
+    
+        Debug.Log($"=== LobbyChatUpdate ===");
+        Debug.Log($"변경된 유저: {name} ({userId.m_SteamID})");
+        Debug.Log($"상태 변경: {stateChange}");
+    
         var owner = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
-        Debug.Log(owner.m_SteamID);
-        Debug.Log(CurrentHostID.m_SteamID);
+        Debug.Log($"현재 Steam 로비 오너: {owner.m_SteamID}");
+        Debug.Log($"저장된 CurrentHostID: {CurrentHostID.m_SteamID}");
+    
         if (owner != CurrentHostID)
         {
-
+            Debug.Log($"!!! 호스트 변경 감지: {CurrentHostID.m_SteamID} -> {owner.m_SteamID}");
             CurrentHostID = owner;
             OnHostChange?.Invoke(owner);
         }
+    
         MaxPlayersCountUpdate();
     }
 
@@ -138,5 +150,24 @@ public class SteamLobbyManager : MonoBehaviour
             !NetworkManager.Singleton.IsListening) return;
         Debug.Log("네트워크 종료");
         NetworkManager.Singleton.Shutdown();
+    }
+    private void SetLobbyRichPresence(bool isHost)
+    {
+        /*SteamFriends.SetRichPresence(
+            "steam_display", "#Status_In_Lobby"
+        );*/
+
+        SteamFriends.SetRichPresence(
+            "status",
+            isHost ? "호스트로 대기 중" : "로비 참가 중"
+        );
+        
+        if (isHost)
+        {
+            SteamFriends.SetRichPresence(
+                "connect",
+                $"steam://joinlobby/{480}/{CurrentLobbyID}/{SteamUser.GetSteamID()}"
+            );
+        }
     }
 }
