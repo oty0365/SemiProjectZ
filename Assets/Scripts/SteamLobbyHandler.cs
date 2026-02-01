@@ -56,6 +56,11 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
     private void OnLobbyJoinRequested(GameLobbyJoinRequested_t callback)
     {
         Debug.Log("로비 초대 수락됨");
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            NetworkManager.Singleton.Shutdown();
+            Debug.Log("이전 네트워크 연결을 종료합니다.");
+        }
         SteamMatchmaking.JoinLobby(callback.m_steamIDLobby);
     }
     
@@ -75,10 +80,16 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
     {
         CurrentLobbyID = new CSteamID(callback.m_ulSteamIDLobby);
         CurrentHostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
-        var isHost = NetworkManager.Singleton.IsServer;
+        bool isActualHost = (CurrentHostID == SteamUser.GetSteamID());
+
         MaxPlayersCountUpdate();
-        SetLobbyRichPresence(isHost);
-        if (isHost) return;
+        CheckOwner();
+        SetLobbyRichPresence(isActualHost);
+        if (isActualHost) 
+        {
+            Debug.Log("내가 이 로비의 호스트입니다.");
+            return; 
+        }
         StartCoroutine(SetupClientConnection());
     }
 
@@ -91,19 +102,21 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
         Debug.Log($"=== LobbyChatUpdate ===");
         Debug.Log($"변경된 유저: {name} ({userId.m_SteamID})");
         Debug.Log($"상태 변경: {stateChange}");
-    
+        
+        CheckOwner();
+        MaxPlayersCountUpdate();
+    }
+
+    private void CheckOwner()
+    {
         var owner = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
-        Debug.Log($"현재 Steam 로비 오너: {owner.m_SteamID}");
-        Debug.Log($"저장된 CurrentHostID: {CurrentHostID.m_SteamID}");
-    
-        if (owner != CurrentHostID)
+        
+        if (owner != CurrentHostID || CurrentHostID == CSteamID.Nil)
         {
-            Debug.Log($"!!! 호스트 변경 감지: {CurrentHostID.m_SteamID} -> {owner.m_SteamID}");
+            Debug.Log($"호스트 상태 업데이트: {owner.m_SteamID}");
             CurrentHostID = owner;
             OnHostChange?.Invoke(owner);
         }
-    
-        MaxPlayersCountUpdate();
     }
 
     private void MaxPlayersCountUpdate()
@@ -121,11 +134,11 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
         for (int i = 0; i < 10; i++)
         {
             hostID = SteamMatchmaking.GetLobbyOwner(CurrentLobbyID);
-            if (hostID.m_SteamID != 0) break;
+            if (hostID != CSteamID.Nil && hostID.m_SteamID != 0) break;
             yield return new WaitForSeconds(0.1f);
         }
 
-        if (hostID.m_SteamID == 0)
+        if (hostID == CSteamID.Nil)
         {
             Debug.LogError("호스트 ID를 찾을 수 없습니다.");
             yield break;
@@ -136,13 +149,10 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
         {
             transport.ConnectToSteamID = hostID.m_SteamID;
         }
-        
         NetworkManager.Singleton.StartClient();
         Debug.Log($"클라이언트 접속 시도: 호스트 {hostID.m_SteamID}");
-        if (NetworkManager.Singleton.IsClient)
-        {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
-        }
+        
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby", UnityEngine.SceneManagement.LoadSceneMode.Single);
     }
     private void CleanupNetwork()
     {
@@ -151,6 +161,7 @@ public class SteamLobbyManager : SingleMono<SteamLobbyManager>
         Debug.Log("네트워크 종료");
         NetworkManager.Singleton.Shutdown();
     }
+    
     private void SetLobbyRichPresence(bool isHost)
     {
         /*SteamFriends.SetRichPresence(
