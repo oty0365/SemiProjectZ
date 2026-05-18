@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Unity.Mathematics;
 using UnityEngine;
@@ -15,8 +16,18 @@ public class OtyBody2D : MonoBehaviour
     [SerializeField] private OtyBodyType bodyType;
     [SerializeField] private Vector2 velocity;
     [SerializeField, Range(0f, 1f)] private float mass;
-    
-    public OtyBodyType BodyType { get => bodyType; set => bodyType = value; }
+    public event Action<OtyBodyType> OnBodyTypeChange;
+
+    public OtyBodyType BodyType
+    {
+        get => bodyType;
+        set
+        {
+            if (bodyType == value) return;
+            bodyType = value;
+            OnBodyTypeChange?.Invoke(bodyType);
+        }
+    }
     public Vector2 Velocity { get => velocity; set => velocity = value; }
     public float Mass { get => mass; set => mass = value; }
     
